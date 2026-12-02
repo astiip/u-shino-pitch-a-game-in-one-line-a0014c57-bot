@@ -3,7 +3,7 @@
 // The pitch: herd clouds across a drought-stricken valley — rain
 // where the farmers beg, dodge the sun, and never let two storms
 // fall in love. A concrete moment of play in a single line.
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 
 const ENTRY_PATH = "/output/entry.txt";
 const MAX_CHARS = 140;
@@ -35,3 +35,15 @@ if (LINE !== LINE.trim() || LINE.includes("  ")) {
 
 mkdirSync("/output", { recursive: true });
 writeFileSync(ENTRY_PATH, LINE, "utf8");
+
+// Read-back verification: the file on disk must be byte-identical
+// to the pitch line, or the entry is not what was intended.
+const written = readFileSync(ENTRY_PATH, "utf8");
+if (written !== LINE) {
+  throw new Error("Read-back mismatch: entry.txt differs from the pitch line.");
+}
+if ([...written].length !== charCount) {
+  throw new Error(
+    `Read-back length mismatch: expected ${charCount} characters.`,
+  );
+}
